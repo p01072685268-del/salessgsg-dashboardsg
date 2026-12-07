@@ -79,6 +79,61 @@ tr.rr td{background:var(--panel)}
 @media (max-width:820px){.tgr{grid-template-columns:110px 1fr;row-gap:2px}.tgv{grid-column:2;text-align:left}}
 @media (max-width:820px){.cards{grid-template-columns:1fr}.offwrap{grid-template-columns:1fr}.big{font-size:24px}}
 @media (max-width:520px){th,td{padding:7px 8px}.hide-s{display:none}}
+</style><style>@import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+/* ERP(온오프통합) 대시보드 고급 테마 (2026-12-07, 사용자 승인). 온라인 대시보드와 같은 색·글꼴. tpl 뒤에 덧씌움 */
+:root{--bg:#EEF0EE;--panel:#FFFFFF;--fg:#18252B;--muted:#6A777C;--line:#DCE1DF;--up:#2B7652;--down:#B23A31;
+ --on:#1F4A40;--off:#A6834B;--acc:#1F4A40;--sel:#16252B;--ink:#16252B;--ink2:#22343B;--brass:#C4A26A;--onink:#E9EEEC;--onink2:#A9B7B4;
+ --m0:#EDF2EF;--m1:#CFE0D8;--m2:#A3C4B6;--m3:#6E9E8B;--m4:#3F7564;--m5:#1F4A40;--mn:#E6E9E7;
+ --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0D1518;--panel:#141F23;--fg:#E6ECEA;--muted:#93A19F;--line:#24333A;--up:#5DC08F;--down:#F08377;
+ --on:#6FAA97;--off:#C9A66B;--acc:#7FB8A5;--sel:#E6ECEA;--ink:#08100F;--ink2:#162428;--brass:#D3B47C;
+ --m0:#18272A;--m1:#1E3A36;--m2:#2B5A4F;--m3:#3F7D6C;--m4:#62A28E;--m5:#9FD0BD;--mn:#1A2427}}
+body{font-family:var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+select,button{font-family:var(--sans)}
+
+/* 머리 띠 */
+.w>header{position:relative;background:var(--ink);box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax);margin:-24px 0 6px;padding:44px 0 32px}
+.w>header::before{content:'';display:block;width:36px;height:2px;background:var(--brass);margin-bottom:18px}
+.w>header h1{color:var(--onink);font-size:30px;font-weight:700;letter-spacing:-.03em}
+.w>header .lead{color:var(--onink2);font-size:15px;margin-top:8px}
+
+/* 버튼·칩 */
+select{border-radius:3px}
+.seg{border-radius:3px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:var(--on);color:#0D1518}}
+.chip{border-radius:3px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#0D1518}}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--off);outline-offset:2px}
+
+/* 핵심 카드 3칸: 이어 붙이고 첫 칸은 잉크색 */
+.cards{gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--panel)}
+.card{border:0;border-left:1px solid var(--line);border-radius:0;padding:22px 24px}
+.cards>.card:first-child{border-left:0;background:var(--ink2);color:var(--onink);--fg:#E9EEEC;--muted:#A9B7B4;--line:#3A4D54;--up:#8FD9B0;--down:#FF9D90}
+.card .t{font-weight:500;font-size:13px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.03em;margin:2px 0 4px}
+@media (max-width:820px){.card{border-left:0;border-top:1px solid var(--line)}.cards>.card:first-child{border-top:0}.big{font-size:27px}}
+
+/* 표·패널 */
+.tw,.tg,.map,.md{border-radius:3px}
+th,td{padding:10px 12px}
+thead th{font-weight:500;color:var(--muted)}
+thead tr:last-child th{border-bottom:1px solid var(--fg)}
+tbody tr:hover td{background:color-mix(in srgb,var(--on) 4%,transparent)}
+tr.tot td{border-top:1px solid var(--fg);background:color-mix(in srgb,var(--off) 9%,var(--panel))}
+tr.rg td{background:color-mix(in srgb,var(--on) 10%,var(--panel));border-top:1px solid var(--on);font-weight:700}
+h2{font-size:19px;font-weight:700;letter-spacing:-.015em}
+.rbtn,.tbtn{border-radius:3px}
+.rbtn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tbtn:hover{border-color:var(--on)}
+.tbtn .v{font-size:20px;letter-spacing:-.02em}
+.trk{border-radius:2px;background:color-mix(in srgb,var(--fg) 8%,transparent)}.trk i{border-radius:2px}
+.share{border-radius:2px;height:7px}
+.ov{background:rgba(10,20,22,.6)}.md{box-shadow:0 24px 60px rgba(8,16,15,.35)}
+.more{color:var(--on)}
+.w>header{clip-path:inset(0 -100vmax -2px);box-shadow:0 0 0 100vmax var(--ink),0 2px 0 0 var(--ink);margin-bottom:10px}
+@media (max-width:520px){.w>header{padding:34px 0 24px;margin-bottom:12px}.w>header h1{font-size:25px}.w>header .lead{font-size:13px}}
 </style></head><body><div id="nojs" class="nj"><style>.mreg summary,.mz,.mrh{display:grid;grid-template-columns:1fr 78px 62px 62px;gap:6px;padding:9px 10px;font-variant-numeric:tabular-nums;text-align:right;font-size:13px;align-items:center}.mreg .nm,.mrh span:first-child{text-align:left}.mrh{color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}.mz,.mzr>summary{background:color-mix(in srgb,var(--acc) 22%,var(--panel));font-weight:800;border-top:2px solid var(--acc)}.mr>summary{cursor:pointer;list-style:none;border-bottom:1px solid var(--line)}.mr>summary::-webkit-details-marker{display:none}.mr>summary .nm::before{content:"▸ ";color:var(--acc)}.mr[open]>summary .nm::before{content:"▾ "}.mmore>summary{padding:8px 12px;color:var(--acc);cursor:pointer;font-size:13px}.msr{display:grid;grid-template-columns:1fr 78px 62px 62px;gap:6px;padding:7px 10px 7px 22px;font-variant-numeric:tabular-nums;text-align:right;font-size:13px;border-bottom:1px dashed var(--line);align-items:center}.msr small{display:block;font-size:11px;color:var(--muted);font-weight:400}.mst{margin-bottom:6px}.mmore>summary{list-style:none}.mmore>summary::-webkit-details-marker{display:none}.mhint{margin:6px 0}.pn{display:none}.nj input{position:absolute;opacity:0;pointer-events:none}#rb_ALL:checked~.pn_ALL,#rb_KD:checked~.pn_KD,#rb_DD:checked~.pn_DD,#rb_MG:checked~.pn_MG,#rb_SI:checked~.pn_SI,#rb_AD:checked~.pn_AD,#rb_JS:checked~.pn_JS,#rb_UE:checked~.pn_UE,#rb_OT:checked~.pn_OT,#rb_FL:checked~.pn_FL,#rb_GG:checked~.pn_GG,#rb_ETC:checked~.pn_ETC{display:block}</style><input type="radio" name="rb" id="rb_ALL" checked><input type="radio" name="rb" id="rb_KD"><input type="radio" name="rb" id="rb_DD"><input type="radio" name="rb" id="rb_MG"><input type="radio" name="rb" id="rb_SI"><input type="radio" name="rb" id="rb_AD"><input type="radio" name="rb" id="rb_JS"><input type="radio" name="rb" id="rb_UE"><input type="radio" name="rb" id="rb_OT"><input type="radio" name="rb" id="rb_FL"><input type="radio" name="rb" id="rb_GG"><input type="radio" name="rb" id="rb_ETC"><div class="w pn pn_ALL">
 <header><h1>ERP 전일 매출 보고</h1><p class="lead">기준 2026-12-06 (일) · 11개 브랜드 · 2026-12-07 09:40 생성</p></header>
 <div class="ctl">
