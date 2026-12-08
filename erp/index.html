@@ -891,7 +891,7 @@ const ZONES=[['수도권',['서울','경기','인천']],['강원',['강원']],['
 const FULL={서울:'서울특별시',경기:'경기도',인천:'인천광역시',강원:'강원도',대전:'대전광역시',세종:'세종특별자치시',충북:'충청북도',충남:'충청남도',광주:'광주광역시',전북:'전라북도',전남:'전라남도',대구:'대구광역시',경북:'경상북도',부산:'부산광역시',울산:'울산광역시',경남:'경상남도',제주:'제주특별자치도'};
 const WK='일월화수목금토';
 const ETCN=(X.ETCN||['비바스튜디오','커렌트','TYPE11','포트메인']).join(' · ');
-const st={tch:'',day:X.last,per:'d',brand:'',region:'',omore:false,fexp:false,pop:''};
+const st={mon:'',tch:'',day:X.last,per:'d',brand:'',region:'',omore:false,fexp:false,pop:''};
 try{const s=JSON.parse(localStorage.getItem('erpdash')||'{}');if(s.per)st.per=s.per;}catch(e){}
 const $=id=>document.getElementById(id);
 for(const m in (X.M||{}))X.D['M'+m]=X.M[m];
@@ -910,11 +910,13 @@ function periods(){const y=st.day;
   return {cur,c1:cur.map(d=>add(d,-7)),c2:cur.map(d=>add(d,-364)),l1:'전주 같은 기간',l2:'전년 같은 기간',
   desc:`${md(m)}(월)~${md(y)}(${wd(y)})`,d1:`${md(add(m,-7))}~${md(add(y,-7))}`,d2:`${add(m,-364)}~${md(add(y,-364))}`};}
  if(st.per==='y') return ytdP(y);
+ if(st.mon){const ym=st.mon,[yy,mo]=ym.split('-').map(Number),pm=mo>1?yy+'-'+String(mo-1).padStart(2,'0'):(yy-1)+'-12',ly=(yy-1)+'-'+ym.slice(5),nd=new Date(Date.UTC(yy,mo,0)).getUTCDate();   // 지난달 선택(월 합계 자료)
+  return {cur:['M'+ym],c1:['M'+pm],c2:['M'+ly],l1:'전월',l2:'전년 같은 달',desc:`${mo}/1~${mo}/${nd} (${mo}월 전체)`,d1:`${pm.slice(0,4)}년 ${+pm.slice(5)}월`,d2:`${ly.slice(0,4)}년 ${mo}월`};}
  const m1=y.slice(0,8)+'01',cur=range(m1,y);
  const pm=add(m1,-1).slice(0,8),c1=cur.map(d=>pm+d.slice(8)).filter(d=>d.slice(0,7)===pm.slice(0,7)&&!isNaN(pd(d))&&fd(pd(d))===d);
  const c2=range(lysame(m1),lysame(y));
  return {cur,c1,c2,l1:'전월 같은 기간',l2:'전년 같은 기간',desc:`${md(m1)}~${md(y)}`,d1:`${md(c1[0])}~${md(c1[c1.length-1])}`,d2:`${c2[0]}~${md(c2[c2.length-1])}`};}
-function ytdKeys(y){const yr=+y.slice(0,4),mo=+y.slice(5,7),o=[];for(let m=1;m<mo;m++)o.push('M'+yr+'-'+String(m).padStart(2,'0'));return o.concat(range(y.slice(0,8)+'01',y));}
+function ytdKeys(y){const yr=+y.slice(0,4),mo=+y.slice(5,7),o=[];for(let m=1;m<mo;m++)o.push('M'+yr+'-'+String(m).padStart(2,'0'));const dr=range(y.slice(0,8)+'01',y),mk='M'+y.slice(0,7);return o.concat(!has(dr)&&X.D[mk]&&fd(pd(add(y,1)))===add(y,1)&&add(y,1).slice(8)==='01'?[mk]:dr);}
 function ytdP(y){const y1=lysame(y),y2=lysame(y1),cur=ytdKeys(y),c1=ytdKeys(y1),c2=ytdKeys(y2);
  return {cur,c1,c2,l1:'전년 같은 기간',l2:'전전년 같은 기간',desc:`${y.slice(0,4)}-01-01~${md(y)}`,d1:`${y1.slice(0,4)}-01-01~${md(y1)}`,d2:`${y2.slice(0,4)}-01-01~${md(y2)}`};}
 function has(ds){return ds.length&&ds.every(d=>X.D[d]);}
@@ -999,7 +1001,7 @@ function render(){
  try{localStorage.setItem('erpdash',JSON.stringify({per:st.per}));}catch(e){}
 }
 function renderTarget(){const key=st.day.slice(0,7),T=(X.T||{})[key];$('tgsec').style.display=T?'':'none';if(!T)return;
- const m1=key+'-01',ds=range(m1,st.day),A=sum(ds),[yy,mm]=key.split('-').map(Number),nd=new Date(Date.UTC(yy,mm,0)).getUTCDate(),dd=+st.day.slice(8),el=dd/nd*100;
+ const m1=key+'-01',ds=st.mon&&st.per==='m'&&X.D['M'+key]?['M'+key]:range(m1,st.day),A=sum(ds),[yy,mm]=key.split('-').map(Number),nd=new Date(Date.UTC(yy,mm,0)).getUTCDate(),dd=+st.day.slice(8),el=dd/nd*100;
  const act=(b,ch)=>{let s=0;for(const c in A){const x=X.S[c];if(x&&(!b||x[1]===b)&&(!ch||x[2]===ch))s+=A[c];}return s;};
  const bs=Object.keys(T).filter(b=>!b.startsWith('_')&&BR[b]).sort((x,y)=>(T[y].on+T[y].off)-(T[x].on+T[x].off));
  const C=st.tch;document.querySelectorAll('#tgch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===C));
@@ -1051,13 +1053,23 @@ function openPop(t){st.pop=t;const {A,B1,B2,ok1,ok2,P,TY}=st._P;const n=TY.find(
  $('mh2').textContent=H1();$('mh2b').textContent=H2();
  $('ov').hidden=false;}
 function closePop(){st.pop='';$('ov').hidden=true;}
+// 2026-12-08 사용자 요청: 기간 버튼에 맞춰 고르는 목록이 바뀜. 일간=날짜, 주간=이번 주+4주 전까지, 월 누계=올해 월(지난달은 월 합계), 연 누계=올해만
+function fillDay(){const L=X.last,sel=$('day');let o=[];
+ if(st.per==='w'){const dw=(pd(L).getUTCDay()+6)%7,m0=add(L,-dw);o.push([L,`이번 주 ${md(m0)}(월)~${md(L)}(${wd(L)})`]);
+  for(let i=1;i<=4;i++){const m=add(m0,-7*i),e=add(m,6);if(has(range(m,e)))o.push([e,`${i}주 전 ${md(m)}(월)~${md(e)}(일)`]);}}
+ else if(st.per==='m'){const yr=L.slice(0,4);o.push([L,`${+L.slice(5,7)}월 (1~${+L.slice(8)}일, 진행 중)`]);
+  for(let mo=+L.slice(5,7)-1;mo>=1;mo--){const ym=yr+'-'+String(mo).padStart(2,'0');if(X.D['M'+ym])o.push(['M'+ym,`${mo}월 (전체)`]);}}
+ else if(st.per==='y')o.push([L,`${L.slice(0,4)}년 (1/1~${md(L)})`]);
+ else o=Object.keys(X.D).filter(d=>d[0]!=='M'&&d.slice(0,4)===L.slice(0,4)&&d<=L&&Object.keys(X.D[d]).length).sort().reverse().map(d=>[d,`${d} (${wd(d)})`]);
+ sel.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+ const cv=st.per==='m'&&st.mon?'M'+st.mon:st.day;sel.value=o.some(x=>x[0]===cv)?cv:o[0][0];if(sel.value!==cv){st.mon='';st.day=sel.value;}
+ const lb=sel.closest('label');if(lb&&lb.firstChild.nodeType===3)lb.firstChild.textContent={d:'기준일 ',w:'기준 주 ',m:'기준 월 ',y:'기준 연도 '}[st.per];sel.disabled=st.per==='y';}
 function init(){
- const ds=Object.keys(X.D).filter(d=>d.slice(0,4)===X.last.slice(0,4)&&d<=X.last&&Object.keys(X.D[d]).length).sort().reverse();
- $('day').innerHTML=ds.map(d=>`<option value="${d}">${d} (${wd(d)})</option>`).join('');$('day').value=st.day;
+ fillDay();
  $('chips').innerHTML=`<button class="chip" data-v="">전체</button>`+BO.map(b=>`<button class="chip" data-v="${b}">${BR[b]}</button>`).join('');
- $('day').onchange=e=>{st.day=e.target.value;render();};
+ $('day').onchange=e=>{const v=e.target.value;if(v[0]==='M'){st.mon=v.slice(1);const[a,b]=st.mon.split('-').map(Number);st.day=fd(new Date(Date.UTC(a,b,0)));}else{st.mon='';st.day=v;}render();};
  $('tgch').onclick=e=>{const b=e.target.closest('button');if(b){st.tch=b.dataset.v;renderTarget();}};
- $('per').onclick=e=>{const b=e.target.closest('button');if(b){st.per=b.dataset.v;render();}};
+ $('per').onclick=e=>{const b=e.target.closest('button');if(b){st.per=b.dataset.v;st.mon='';if(st.per!=='d')st.day=X.last;fillDay();render();}};
  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){st.brand=b.dataset.v;render();}};
  $('fexp').onclick=()=>{if(st.region)st.region='';else st.fexp=!st.fexp;render();};
  $('ftb').onclick=e=>{const t=e.target.closest('tr.rr');if(t){st.region=t.dataset.r;render();}};
